@@ -4,6 +4,8 @@
 //!
 //!   npm run cases -- --tracks 5000 --seed 1 --out data/cases.jsonl
 //!   GPS_CASES=data/cases.jsonl cargo test --release --test differential -- --ignored --nocapture
+//!
+//! `GPS_REPORT=file.json` also saves the printed summary.
 
 use std::collections::BTreeMap;
 use std::env;
@@ -297,5 +299,8 @@ fn generated_file() {
         "maxDifference": report.max_difference,
     });
     println!("{summary:#}");
+    if let Ok(path) = env::var("GPS_REPORT") {
+        std::fs::write(&path, format!("{summary:#}\n")).expect("write GPS_REPORT");
+    }
     assert_same(&report);
 }

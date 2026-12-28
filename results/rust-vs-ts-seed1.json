@@ -1,0 +1,36 @@
+{
+  "compared": {
+    "offTrailFixes": 200000,
+    "positions": 40000,
+    "sunsets": 5000,
+    "tracks": 5000,
+    "turnBacks": 5000
+  },
+  "failures": 0,
+  "knifeEdge": {
+    "cases": 2499,
+    "matchedOnlyStoredAnswer": 90
+  },
+  "maxDifference": {
+    "alert": 0.0,
+    "alongM": 3.637978807091713e-12,
+    "bearingDeg": 2.1160008145670872e-7,
+    "distanceM": 3.637978807091713e-12,
+    "effectiveM": 0.0,
+    "finishHours": 7.327471962526033e-15,
+    "gainM": 0.0,
+    "isLoop": 0.0,
+    "lastAlertAt": 0.0,
+    "lastPassM": 3.637978807091713e-12,
+    "nearestLat": 0.0,
+    "nearestLon": 0.0,
+    "nearestM": 1.8189894035458565e-12,
+    "off": 0.0,
+    "offsetM": 1.8189894035458565e-12,
+    "returnHours": 1.2434497875801753e-14,
+    "strikes": 0.0,
+    "sunsetMs": 0.0,
+    "totalM": 3.637978807091713e-12
+  },
+  "os": "windows"
+}
