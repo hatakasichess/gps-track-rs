@@ -6,6 +6,7 @@
   "engines": { "node": ">=24" },
   "scripts": {
     "cases": "node --import ./ts/hooks.mjs ts/src/write-cases.ts",
+    "bench": "node --import ./ts/hooks.mjs ts/src/bench.ts",
     "test": "node --import ./ts/hooks.mjs --test \"ts/test/*.test.ts\""
   }
 }
