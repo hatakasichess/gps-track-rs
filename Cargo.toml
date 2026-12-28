@@ -9,3 +9,7 @@ publish = false
 
 [dependencies]
 roxmltree = "0.21"
+
+[dev-dependencies]
+# float_roundtrip: without it numbers may be read one bit off, and the comparison needs every bit.
+serde_json = { version = "1", features = ["float_roundtrip"] }
