@@ -112,6 +112,31 @@ pub fn is_loop_track(track: &[Point]) -> bool {
     }
 }
 
+/// Hours needed to get back to the start of the route.
+///
+/// One way: up to 45% of the route time, by how far along the track the user is. Loop: the rest of the
+/// loop, counted from the last time the track passes here.
+///
+/// Original: `estimateReturnHours`.
+pub fn estimate_return_hours(progress: &TrackProgress, estimated_hours: f64, is_loop: bool) -> f64 {
+    if progress.total_m <= 0.0 {
+        return 0.0;
+    }
+    let along_m = if is_loop {
+        progress.last_pass_m.unwrap_or(progress.along_m)
+    } else {
+        progress.along_m
+    };
+    let fraction = (along_m / progress.total_m).clamp(0.0, 1.0);
+    let hours = if is_loop {
+        (1.0 - fraction) * estimated_hours
+    } else {
+        fraction * (estimated_hours * 0.45).max(1.5)
+    };
+    // Getting back onto the track from where the user is: about 3 km/h on rough ground.
+    hours + progress.offset_m / 3000.0
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -122,6 +147,15 @@ mod tests {
 
     fn line() -> Vec<Point> {
         vec![p(42.56, 74.48), p(42.56, 74.49), p(42.56, 74.5)]
+    }
+
+    fn progress(along_m: f64, last_pass_m: Option<f64>) -> TrackProgress {
+        TrackProgress {
+            along_m,
+            last_pass_m,
+            total_m: 4000.0,
+            offset_m: 0.0,
+        }
     }
 
     #[test]
@@ -163,5 +197,28 @@ mod tests {
         assert!(is_loop_track(&track));
         assert!(!is_loop_track(&[p(42.0, 74.0), p(42.0, 74.0)]));
         assert!(!is_loop_track(&[]));
+    }
+
+    #[test]
+    fn return_time() {
+        let one_point = track_progress(p(42.0, 74.0), &[p(43.0, 74.0)]);
+        assert_eq!(estimate_return_hours(&one_point, 5.0, false), 0.0);
+        assert_eq!(
+            estimate_return_hours(&progress(4000.0, None), 5.0, false),
+            2.25
+        );
+        assert_eq!(
+            estimate_return_hours(&progress(1000.0, None), 4.0, true),
+            3.0
+        );
+        assert_eq!(
+            estimate_return_hours(&progress(1000.0, Some(3000.0)), 4.0, true),
+            1.0
+        );
+        // Short routes: never less than 1.5 h for the whole way down.
+        assert_eq!(
+            estimate_return_hours(&progress(4000.0, None), 1.0, false),
+            1.5
+        );
     }
 }
