@@ -137,6 +137,26 @@ pub fn estimate_return_hours(progress: &TrackProgress, estimated_hours: f64, is_
     hours + progress.offset_m / 3000.0
 }
 
+/// Hours to the finish or the summit.
+///
+/// Original: `estimateHoursToFinish`.
+pub fn estimate_hours_to_finish(
+    progress: &TrackProgress,
+    estimated_hours: f64,
+    is_loop: bool,
+) -> f64 {
+    if progress.total_m <= 0.0 {
+        return 0.0;
+    }
+    let remaining = (1.0 - progress.along_m / progress.total_m).clamp(0.0, 1.0);
+    let hours = if is_loop {
+        estimated_hours
+    } else {
+        estimated_hours * 0.55
+    };
+    remaining * hours
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -219,6 +239,18 @@ mod tests {
         assert_eq!(
             estimate_return_hours(&progress(4000.0, None), 1.0, false),
             1.5
+        );
+    }
+
+    #[test]
+    fn time_to_the_finish() {
+        assert_eq!(
+            estimate_hours_to_finish(&progress(1000.0, None), 4.0, true),
+            3.0
+        );
+        assert_eq!(
+            estimate_hours_to_finish(&progress(4000.0, None), 4.0, false),
+            0.0
         );
     }
 }
