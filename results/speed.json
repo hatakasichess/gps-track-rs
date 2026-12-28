@@ -1,0 +1,107 @@
+{
+  "cpu": "AMD Ryzen 5 5625U with Radeon Graphics",
+  "memoryGB": 15,
+  "os": "win32 10.0.26300",
+  "node": "v24.14.0",
+  "rustc": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+  "method": {
+    "rounds": 10,
+    "warmUpMs": 300,
+    "samples": 5,
+    "sampleMs": 30,
+    "samplesPerSide": 50
+  },
+  "work": {
+    "trackProgress, 100 points": {
+      "typescript": {
+        "medianNs": 11800,
+        "p10Ns": 10600,
+        "p90Ns": 13000
+      },
+      "rust": {
+        "medianNs": 3140,
+        "p10Ns": 3100,
+        "p90Ns": 3690
+      },
+      "timesFaster": 3.76
+    },
+    "trackProgress, 1000 points": {
+      "typescript": {
+        "medianNs": 118000,
+        "p10Ns": 107000,
+        "p90Ns": 143000
+      },
+      "rust": {
+        "medianNs": 32100,
+        "p10Ns": 31400,
+        "p90Ns": 35100
+      },
+      "timesFaster": 3.68
+    },
+    "trackProgress, 10000 points": {
+      "typescript": {
+        "medianNs": 1310000,
+        "p10Ns": 1230000,
+        "p90Ns": 1550000
+      },
+      "rust": {
+        "medianNs": 315000,
+        "p10Ns": 310000,
+        "p90Ns": 348000
+      },
+      "timesFaster": 4.16
+    },
+    "summarizeBreadcrumbs, 10000 points": {
+      "typescript": {
+        "medianNs": 471000,
+        "p10Ns": 448000,
+        "p90Ns": 536000
+      },
+      "rust": {
+        "medianNs": 239000,
+        "p10Ns": 235000,
+        "p90Ns": 296000
+      },
+      "timesFaster": 1.97
+    },
+    "nextOffTrailState, one GPS fix": {
+      "typescript": {
+        "medianNs": 20,
+        "p10Ns": 18.5,
+        "p90Ns": 29.3
+      },
+      "rust": {
+        "medianNs": 6.71,
+        "p10Ns": 5.98,
+        "p90Ns": 8.57
+      },
+      "timesFaster": 2.98
+    }
+  },
+  "improved": {
+    "MeasuredTrack, 100 points": {
+      "rust": {
+        "medianNs": 787,
+        "p10Ns": 780,
+        "p90Ns": 855
+      },
+      "timesFasterThanPlainRust": 3.99
+    },
+    "MeasuredTrack, 1000 points": {
+      "rust": {
+        "medianNs": 8660,
+        "p10Ns": 8440,
+        "p90Ns": 10500
+      },
+      "timesFasterThanPlainRust": 3.71
+    },
+    "MeasuredTrack, 10000 points": {
+      "rust": {
+        "medianNs": 81600,
+        "p10Ns": 80200,
+        "p90Ns": 90700
+      },
+      "timesFasterThanPlainRust": 3.86
+    }
+  }
+}

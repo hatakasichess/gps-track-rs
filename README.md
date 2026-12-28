@@ -24,14 +24,32 @@ differences either, and CI compares 5,000 new tracks on both systems at every pu
 
 About 6% of the positions are *knife-edge cases*: on a trail walked up and down over the same points, both
 passes are equally near, and the last bit of a cosine decides which one is "nearest". For these the test accepts
-any answer the original itself gives when its maths functions move by 1-2 units in the last place. On Windows 179 of the
-80,000 positions needed that. [PLAN.md](PLAN.md#knife-edge-cases) explains the rule.
+any answer the original itself gives when its maths functions move by 1-2 units in the last place. On Windows
+179 of the 80,000 positions needed that. [PLAN.md](PLAN.md#knife-edge-cases) explains the rule.
 
 **The test notices mistakes.** 24 small bugs were planted in the port one at a time. The 5,000-track comparison
 caught 23, the small committed file 19, the unit tests 14, all together 24
 ([list](results/planted-bugs.json)).
 
-**Speed.** Not measured yet.
+**Speed.** Median time of one call, the same algorithm on both sides:
+
+| | TypeScript | Rust | Rust is faster |
+|---|---|---|---|
+| `trackProgress`, 100 points | 11.8 µs | 3.14 µs | 3.8 times |
+| `trackProgress`, 1,000 points | 118 µs | 32.1 µs | 3.7 times |
+| `trackProgress`, 10,000 points | 1.31 ms | 315 µs | 4.2 times |
+| `summarizeBreadcrumbs`, 10,000 points | 471 µs | 239 µs | 2.0 times |
+| `nextOffTrailState`, one GPS fix | 20 ns | 6.71 ns | 3.0 times |
+
+`MeasuredTrack` sums up the track once and then answers each position on 10,000 points in 81.6 µs, 3.9 times
+faster than plain `track_progress`. The same trick would help the TypeScript version, so it is not part of the
+comparison above.
+
+Measured on an AMD Ryzen 5 5625U laptop with Windows 11, Node 24.14.0 and rustc 1.101.0: one thread, 50 samples per
+side, the two programs taking turns in new processes, results compared
+([method](PLAN.md#4-measuring-speed), [numbers with percentiles](results/speed.json)). A
+[second run](results/speed-repeat.json) gave ratios within 7% of these, and a warm-up of 3 s instead of 0.3 s did not
+make the TypeScript side faster. The app itself does not need the difference: it makes one call per GPS fix.
 
 **Bugs found in the original:** three, listed in [PLAN.md](PLAN.md#6-found-in-the-typescript). The largest: on a
 track recorded out and back, the distance "to the finish" can jump from 11 km to 1 km within 30 m of walking.
