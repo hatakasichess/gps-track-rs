@@ -12,6 +12,9 @@ pub struct Point {
 /// Mean radius of the Earth used by the app, in metres.
 const EARTH_RADIUS_M: f64 = 6_371_000.0;
 
+/// Metres in one degree of latitude, as rounded by the app.
+pub(crate) const METERS_PER_DEGREE: f64 = 111_320.0;
+
 /// Degrees to radians. Not `f64::to_radians`: that may differ from the original in the last bits.
 pub(crate) fn to_rad(deg: f64) -> f64 {
     deg * PI / 180.0
@@ -40,6 +43,69 @@ pub fn bearing_degrees(from: Point, to: Point) -> f64 {
     let y = d_lambda.sin() * phi2.cos();
     let x = phi1.cos() * phi2.sin() - phi1.sin() * phi2.cos() * d_lambda.cos();
     (y.atan2(x) * 180.0 / PI + 360.0) % 360.0
+}
+
+/// The point of a track nearest to the user.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Nearest {
+    /// Infinity for an empty track.
+    pub distance_m: f64,
+    /// The user's own place for an empty track.
+    pub point: Point,
+}
+
+/// Shortest distance from `point` to a track, on a flat projection around `point`.
+///
+/// Original: `distanceToPolylineMeters`.
+pub fn nearest_on_track(point: Point, track: &[Point]) -> Nearest {
+    let Some(&first) = track.first() else {
+        return Nearest {
+            distance_m: f64::INFINITY,
+            point,
+        };
+    };
+
+    let m_per_deg_lon = METERS_PER_DEGREE * to_rad(point.lat).cos();
+    let to_xy = |p: Point| {
+        (
+            (p.lon - point.lon) * m_per_deg_lon,
+            (p.lat - point.lat) * METERS_PER_DEGREE,
+        )
+    };
+
+    // A track of one point has no segments, so the first point stays the nearest one.
+    let mut min_dist_sq = f64::INFINITY;
+    let mut nearest = first;
+    for segment in track.windows(2) {
+        let (a, b) = (segment[0], segment[1]);
+        let (ax, ay) = to_xy(a);
+        let (bx, by) = to_xy(b);
+        let (dx, dy) = (bx - ax, by - ay);
+        let t = segment_fraction(-ax * dx - ay * dy, dx * dx + dy * dy);
+        let (x, y) = (ax + t * dx, ay + t * dy);
+        let dist_sq = x * x + y * y;
+        if dist_sq < min_dist_sq {
+            min_dist_sq = dist_sq;
+            nearest = Point {
+                lat: a.lat + t * (b.lat - a.lat),
+                lon: a.lon + t * (b.lon - a.lon),
+            };
+        }
+    }
+    Nearest {
+        distance_m: haversine_meters(point, nearest),
+        point: nearest,
+    }
+}
+
+/// How far along a segment the nearest point lies, from 0 to 1. A repeated GPS fix gives a segment of
+/// zero length; its start is used.
+pub(crate) fn segment_fraction(projection: f64, length_sq: f64) -> f64 {
+    if length_sq > 0.0 {
+        (projection / length_sq).clamp(0.0, 1.0)
+    } else {
+        0.0
+    }
 }
 
 #[cfg(test)]
@@ -114,5 +180,31 @@ mod tests {
     fn bearing_bishkek_to_karakol_both_ways() {
         assert_close(bearing_degrees(BISHKEK, KARAKOL), 96.45509978170003);
         assert_close(bearing_degrees(KARAKOL, BISHKEK), 279.03165609753364);
+    }
+
+    #[test]
+    fn nearest_is_inside_a_segment_or_at_the_end() {
+        let track = [74.48, 74.49, 74.5].map(|lon| Point { lat: 42.56, lon });
+        let user = |lon| Point { lat: 42.5601, lon };
+
+        let inside = nearest_on_track(user(74.4933), &track);
+        assert_close(inside.distance_m, 11.119492664034915);
+        assert_close(inside.point.lon, 74.4933);
+
+        let past_the_end = nearest_on_track(user(74.6), &track);
+        assert_close(past_the_end.distance_m, 8_190.279175332793);
+        assert_eq!(past_the_end.point, track[2]);
+    }
+
+    #[test]
+    fn nearest_on_a_track_without_segments() {
+        assert_eq!(nearest_on_track(BISHKEK, &[]).distance_m, f64::INFINITY);
+        assert_eq!(nearest_on_track(BISHKEK, &[]).point, BISHKEK);
+        assert_eq!(nearest_on_track(BISHKEK, &[KARAKOL]).point, KARAKOL);
+        // The same fix twice: a segment of zero length.
+        assert_eq!(
+            nearest_on_track(BISHKEK, &[KARAKOL, KARAKOL]).point,
+            KARAKOL
+        );
     }
 }
