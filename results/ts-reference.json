@@ -1,0 +1,105 @@
+{
+  "sourceCommit": "9534f07fc2ee97390efbb4184f80b991ea99f023",
+  "node": "v24.14.0",
+  "v8": "13.6.233.17-node.41",
+  "platform": "win32-x64",
+  "seed": 1,
+  "tracks": 5000,
+  "points": 767669,
+  "queries": 40000,
+  "offTrailFixes": 200000,
+  "sunsets": {
+    "cases": 5000,
+    "polarDayOrNight": 285,
+    "knifeEdge": 0
+  },
+  "shapes": {
+    "one_way": {
+      "tracks": 715,
+      "points": 62876,
+      "queries": 5720,
+      "knifeEdge": 38
+    },
+    "out_and_back_exact": {
+      "tracks": 715,
+      "points": 130437,
+      "queries": 5720,
+      "knifeEdge": 1593
+    },
+    "out_and_back_noisy": {
+      "tracks": 714,
+      "points": 90820,
+      "queries": 5712,
+      "knifeEdge": 12
+    },
+    "loop": {
+      "tracks": 714,
+      "points": 148750,
+      "queries": 5712,
+      "knifeEdge": 34
+    },
+    "lollipop": {
+      "tracks": 714,
+      "points": 275783,
+      "queries": 5712,
+      "knifeEdge": 184
+    },
+    "switchbacks": {
+      "tracks": 714,
+      "points": 56188,
+      "queries": 5712,
+      "knifeEdge": 27
+    },
+    "tiny": {
+      "tracks": 714,
+      "points": 2815,
+      "queries": 5712,
+      "knifeEdge": 5
+    }
+  },
+  "damage": {
+    "noisy": 3442,
+    "withGaps": 1054,
+    "withDuplicates": 1463,
+    "withSpikes": 555,
+    "loops": 3051
+  },
+  "knifeEdge": {
+    "queries": 1893,
+    "tracks": 0
+  },
+  "tolerance": {
+    "distanceM": 0.000001,
+    "nearestM": 0.000001,
+    "nearestLon": 1e-10,
+    "nearestLat": 1e-10,
+    "bearingDeg": 0.0001,
+    "alongM": 0.000001,
+    "lastPassM": 0.000001,
+    "totalM": 0.000001,
+    "offsetM": 0.000001,
+    "returnHours": 1e-9,
+    "finishHours": 1e-9,
+    "sunsetMs": 0.01
+  },
+  "maxChangeUnder1To2Ulp": {
+    "isLoop": 0,
+    "distanceM": 2.1827872842550278e-11,
+    "gainM": 0,
+    "nearestM": 2.3646862246096134e-10,
+    "nearestLon": 0,
+    "nearestLat": 7.105427357601002e-15,
+    "bearingDeg": 0.0000034831305697480275,
+    "alongM": 3.4924596548080444e-10,
+    "lastPassM": 9.540599421598017e-10,
+    "totalM": 2.1827872842550278e-11,
+    "offsetM": 4.547473508864641e-12,
+    "returnHours": 2.7711166694643907e-13,
+    "finishHours": 5.311306949806749e-13,
+    "sunsetMs": 0.0000019073486328125
+  },
+  "file": {
+    "bytes": 72571847,
+    "sha256": "1ec06b456358febbba0f6decec63605f86212c97ec9b84e86885bd6e1d751936"
+  }
+}
