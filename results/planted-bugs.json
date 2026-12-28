@@ -1,0 +1,225 @@
+{
+  "planted": 24,
+  "caught": 24,
+  "unitTests": 14,
+  "goldenFile": 19,
+  "generatedFile": 23,
+  "bugs": [
+    {
+      "bug": "earth radius 6371008.8",
+      "caughtBy": {
+        "unitTests": true,
+        "goldenFile": true,
+        "generatedFile": true,
+        "differentResults": 43464
+      }
+    },
+    {
+      "bug": "nearest: zero-length segment not handled",
+      "caughtBy": {
+        "unitTests": false,
+        "goldenFile": false,
+        "generatedFile": true,
+        "differentResults": 639
+      }
+    },
+    {
+      "bug": "nearest: t not limited to 1",
+      "caughtBy": {
+        "unitTests": true,
+        "goldenFile": true,
+        "generatedFile": true,
+        "differentResults": 28924
+      }
+    },
+    {
+      "bug": "bearing: lat/lon cosine swapped",
+      "caughtBy": {
+        "unitTests": true,
+        "goldenFile": true,
+        "generatedFile": true,
+        "differentResults": 31588
+      }
+    },
+    {
+      "bug": "off trail: > 100 becomes >=",
+      "caughtBy": {
+        "unitTests": false,
+        "goldenFile": true,
+        "generatedFile": true,
+        "differentResults": 1686
+      }
+    },
+    {
+      "bug": "off trail: back below 60 becomes <=",
+      "caughtBy": {
+        "unitTests": true,
+        "goldenFile": true,
+        "generatedFile": true,
+        "differentResults": 5509
+      }
+    },
+    {
+      "bug": "off trail: repeat >= becomes >",
+      "caughtBy": {
+        "unitTests": true,
+        "goldenFile": true,
+        "generatedFile": true,
+        "differentResults": 4026
+      }
+    },
+    {
+      "bug": "off trail: radius > becomes >=",
+      "caughtBy": {
+        "unitTests": false,
+        "goldenFile": true,
+        "generatedFile": true,
+        "differentResults": 9591
+      }
+    },
+    {
+      "bug": "off trail: NaN accuracy becomes 0",
+      "caughtBy": {
+        "unitTests": true,
+        "goldenFile": true,
+        "generatedFile": true,
+        "differentResults": 7869
+      }
+    },
+    {
+      "bug": "off trail: strikes not reset",
+      "caughtBy": {
+        "unitTests": true,
+        "goldenFile": true,
+        "generatedFile": true,
+        "differentResults": 33000
+      }
+    },
+    {
+      "bug": "same trail 40 m becomes 41",
+      "caughtBy": {
+        "unitTests": false,
+        "goldenFile": false,
+        "generatedFile": true,
+        "differentResults": 245
+      }
+    },
+    {
+      "bug": "loop gap 300 m becomes 301",
+      "caughtBy": {
+        "unitTests": false,
+        "goldenFile": false,
+        "generatedFile": true,
+        "differentResults": 27
+      }
+    },
+    {
+      "bug": "loop: two points are enough",
+      "caughtBy": {
+        "unitTests": true,
+        "goldenFile": false,
+        "generatedFile": true,
+        "differentResults": 679
+      }
+    },
+    {
+      "bug": "last pass: starts one segment early",
+      "caughtBy": {
+        "unitTests": false,
+        "goldenFile": true,
+        "generatedFile": true,
+        "differentResults": 12397
+      }
+    },
+    {
+      "bug": "last pass: pass distance not reset",
+      "caughtBy": {
+        "unitTests": true,
+        "goldenFile": true,
+        "generatedFile": true,
+        "differentResults": 5065
+      }
+    },
+    {
+      "bug": "nearest segment: < becomes <=",
+      "caughtBy": {
+        "unitTests": false,
+        "goldenFile": true,
+        "generatedFile": true,
+        "differentResults": 8544
+      }
+    },
+    {
+      "bug": "climb: 5 m >= becomes >",
+      "caughtBy": {
+        "unitTests": false,
+        "goldenFile": true,
+        "generatedFile": true,
+        "differentResults": 1354
+      }
+    },
+    {
+      "bug": "climb: rounded down",
+      "caughtBy": {
+        "unitTests": false,
+        "goldenFile": true,
+        "generatedFile": true,
+        "differentResults": 2101
+      }
+    },
+    {
+      "bug": "return: last pass ignored on loops",
+      "caughtBy": {
+        "unitTests": true,
+        "goldenFile": true,
+        "generatedFile": true,
+        "differentResults": 15808
+      }
+    },
+    {
+      "bug": "return: minimum 1.5 h becomes 1.4",
+      "caughtBy": {
+        "unitTests": true,
+        "goldenFile": true,
+        "generatedFile": true,
+        "differentResults": 2728
+      }
+    },
+    {
+      "bug": "finish: 0.55 becomes 0.54",
+      "caughtBy": {
+        "unitTests": false,
+        "goldenFile": true,
+        "generatedFile": true,
+        "differentResults": 12694
+      }
+    },
+    {
+      "bug": "sun: day of year one off",
+      "caughtBy": {
+        "unitTests": true,
+        "goldenFile": true,
+        "generatedFile": true,
+        "differentResults": 4717
+      }
+    },
+    {
+      "bug": "sun: leap centuries ignored",
+      "caughtBy": {
+        "unitTests": true,
+        "goldenFile": false,
+        "generatedFile": false,
+        "differentResults": 0
+      }
+    },
+    {
+      "bug": "turn back: warning >= becomes >",
+      "caughtBy": {
+        "unitTests": true,
+        "goldenFile": true,
+        "generatedFile": true,
+        "differentResults": 712
+      }
+    }
+  ]
+}
