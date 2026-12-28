@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Invented track: 2 km north and back by the same way. -->
+<gpx version="1.1" creator="gps-track-rs" xmlns="http://www.topografix.com/GPX/1/1">
+  <trk><name>Out and back</name><trkseg>
+    <trkpt lat="42.5000000" lon="74.5"><ele>2000</ele></trkpt>
+    <trkpt lat="42.5008993" lon="74.5"><ele>2020</ele></trkpt>
+    <trkpt lat="42.5017986" lon="74.5"><ele>2040</ele></trkpt>
+    <trkpt lat="42.5026980" lon="74.5"><ele>2060</ele></trkpt>
+    <trkpt lat="42.5035973" lon="74.5"><ele>2080</ele></trkpt>
+    <trkpt lat="42.5044966" lon="74.5"><ele>2100</ele></trkpt>
+    <trkpt lat="42.5053959" lon="74.5"><ele>2120</ele></trkpt>
+    <trkpt lat="42.5062953" lon="74.5"><ele>2140</ele></trkpt>
+    <trkpt lat="42.5071946" lon="74.5"><ele>2160</ele></trkpt>
+    <trkpt lat="42.5080939" lon="74.5"><ele>2180</ele></trkpt>
+    <trkpt lat="42.5089932" lon="74.5"><ele>2200</ele></trkpt>
+    <trkpt lat="42.5098925" lon="74.5"><ele>2220</ele></trkpt>
+    <trkpt lat="42.5107919" lon="74.5"><ele>2240</ele></trkpt>
+    <trkpt lat="42.5116912" lon="74.5"><ele>2260</ele></trkpt>
+    <trkpt lat="42.5125905" lon="74.5"><ele>2280</ele></trkpt>
+    <trkpt lat="42.5134898" lon="74.5"><ele>2300</ele></trkpt>
+    <trkpt lat="42.5143891" lon="74.5"><ele>2320</ele></trkpt>
+    <trkpt lat="42.5152885" lon="74.5"><ele>2340</ele></trkpt>
+    <trkpt lat="42.5161878" lon="74.5"><ele>2360</ele></trkpt>
+    <trkpt lat="42.5170871" lon="74.5"><ele>2380</ele></trkpt>
+    <trkpt lat="42.5179864" lon="74.5"><ele>2400</ele></trkpt>
+    <trkpt lat="42.5170871" lon="74.5"><ele>2380</ele></trkpt>
+    <trkpt lat="42.5161878" lon="74.5"><ele>2360</ele></trkpt>
+    <trkpt lat="42.5152885" lon="74.5"><ele>2340</ele></trkpt>
+    <trkpt lat="42.5143891" lon="74.5"><ele>2320</ele></trkpt>
+    <trkpt lat="42.5134898" lon="74.5"><ele>2300</ele></trkpt>
+    <trkpt lat="42.5125905" lon="74.5"><ele>2280</ele></trkpt>
+    <trkpt lat="42.5116912" lon="74.5"><ele>2260</ele></trkpt>
+    <trkpt lat="42.5107919" lon="74.5"><ele>2240</ele></trkpt>
+    <trkpt lat="42.5098925" lon="74.5"><ele>2220</ele></trkpt>
+    <trkpt lat="42.5089932" lon="74.5"><ele>2200</ele></trkpt>
+    <trkpt lat="42.5080939" lon="74.5"><ele>2180</ele></trkpt>
+    <trkpt lat="42.5071946" lon="74.5"><ele>2160</ele></trkpt>
+    <trkpt lat="42.5062953" lon="74.5"><ele>2140</ele></trkpt>
+    <trkpt lat="42.5053959" lon="74.5"><ele>2120</ele></trkpt>
+    <trkpt lat="42.5044966" lon="74.5"><ele>2100</ele></trkpt>
+    <trkpt lat="42.5035973" lon="74.5"><ele>2080</ele></trkpt>
+    <trkpt lat="42.5026980" lon="74.5"><ele>2060</ele></trkpt>
+    <trkpt lat="42.5017986" lon="74.5"><ele>2040</ele></trkpt>
+    <trkpt lat="42.5008993" lon="74.5"><ele>2020</ele></trkpt>
+    <trkpt lat="42.5000000" lon="74.5"><ele>2000</ele></trkpt>
+  </trkseg></trk>
+</gpx>
