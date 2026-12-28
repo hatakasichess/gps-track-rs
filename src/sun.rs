@@ -1,8 +1,12 @@
-//! Sunset.
+//! Sunset and the moment to turn back.
 
 use std::f64::consts::PI;
 
 const MS_PER_DAY: i64 = 86_400_000;
+/// Warn this long before the moment to turn back.
+pub const TURN_BACK_WARNING_MS: f64 = 30.0 * 60.0 * 1000.0;
+/// Margin before sunset: in the mountains it gets dark earlier.
+pub const SUNSET_BUFFER_MS: f64 = 30.0 * 60.0 * 1000.0;
 
 /// Sunset on the UTC day that contains `day_ms`, in milliseconds since 1970, by the NOAA formulas.
 /// `None` on polar day and polar night, and for coordinates that are not finite.
@@ -50,6 +54,28 @@ fn first_day(year: i64) -> i64 {
     365 * (year - 1970) + leap_days(year - 1) - leap_days(1969)
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TurnBackLevel {
+    Ok,
+    Soon,
+    Now,
+}
+
+/// Compares the time with the latest moment to turn back and be down before dark. Returns that moment too.
+///
+/// Original: `turnBackStatus`.
+pub fn turn_back_status(sunset_ms: f64, return_hours: f64, now_ms: f64) -> (TurnBackLevel, f64) {
+    let turn_back_at_ms = sunset_ms - SUNSET_BUFFER_MS - return_hours * 3600.0 * 1000.0;
+    let level = if now_ms >= turn_back_at_ms {
+        TurnBackLevel::Now
+    } else if now_ms >= turn_back_at_ms - TURN_BACK_WARNING_MS {
+        TurnBackLevel::Soon
+    } else {
+        TurnBackLevel::Ok
+    };
+    (level, turn_back_at_ms)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -82,5 +108,17 @@ mod tests {
     #[test]
     fn no_sunset_on_polar_day() {
         assert_eq!(sunset_ms(80.0, 20.0, 1_781_999_999_999), None);
+    }
+
+    #[test]
+    fn levels_change_exactly_at_the_limits() {
+        let sunset = 1_782_918_000_000.0;
+        let at = sunset - SUNSET_BUFFER_MS - 2.0 * 3_600_000.0;
+        let level = |now| turn_back_status(sunset, 2.0, now).0;
+        assert_eq!(level(at), TurnBackLevel::Now);
+        assert_eq!(level(at - 1.0), TurnBackLevel::Soon);
+        assert_eq!(level(at - TURN_BACK_WARNING_MS), TurnBackLevel::Soon);
+        assert_eq!(level(at - TURN_BACK_WARNING_MS - 1.0), TurnBackLevel::Ok);
+        assert_eq!(turn_back_status(sunset, 2.0, 0.0).1, at);
     }
 }
