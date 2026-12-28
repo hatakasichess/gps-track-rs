@@ -3,3 +3,4 @@
 pub mod geo;
 pub mod off_trail;
 pub mod progress;
+pub mod sun;
