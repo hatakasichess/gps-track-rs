@@ -7,3 +7,5 @@ node_modules/
 target/
 __pycache__/
 .venv/
+# Generated cases: npm run cases
+data/

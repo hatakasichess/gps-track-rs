@@ -5,6 +5,7 @@
   "type": "module",
   "engines": { "node": ">=24" },
   "scripts": {
+    "cases": "node --import ./ts/hooks.mjs ts/src/write-cases.ts",
     "test": "node --import ./ts/hooks.mjs --test \"ts/test/*.test.ts\""
   }
 }
