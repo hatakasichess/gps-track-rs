@@ -2,7 +2,8 @@
 
 A Rust port of the GPS track logic of [AlaToo Guard](https://github.com/hatakasichess/alatoo-guard), a mountain safety app: distance along a track, leaving the trail and the way back.
 
-**Status:** In progress. There are no results yet.
+**Status:** In progress. The TypeScript side of the comparison is ready: a seeded track generator and the expected
+results. There is no Rust code yet, so there are no results. See [PLAN.md](PLAN.md).
 
 ## Goals
 
@@ -12,7 +13,10 @@ A Rust port of the GPS track logic of [AlaToo Guard](https://github.com/hatakasi
 
 ## How it was built
 
-Built with coding agents (Claude Code). This section will say what was done by hand and what by agents.
+Built with coding agents (Claude Code). So far:
+
+- **By agents:** the plan, the track generator, the expected results and their tests (`ts/`).
+- **Copied unchanged:** two files of AlaToo Guard in `ts/vendor/`.
 
 ## License
 
