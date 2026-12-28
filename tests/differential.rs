@@ -15,7 +15,7 @@ use std::io::{BufRead, BufReader};
 use gps_track::geo::{Point, bearing_degrees, nearest_on_track};
 use gps_track::off_trail::{OffTrailState, effective_trail_distance};
 use gps_track::progress::{
-    Breadcrumb, estimate_hours_to_finish, estimate_return_hours, is_loop_track,
+    Breadcrumb, MeasuredTrack, estimate_hours_to_finish, estimate_return_hours, is_loop_track,
     summarize_breadcrumbs, track_progress,
 };
 use gps_track::sun::{TurnBackLevel, sunset_ms, turn_back_status};
@@ -149,6 +149,7 @@ impl Report {
             ],
         );
 
+        let measured = MeasuredTrack::new(&track);
         for (i, query) in list(&case["queries"]).iter().enumerate() {
             let user = Point {
                 lat: required(&query["lat"]),
@@ -157,6 +158,7 @@ impl Report {
             let hours = required(&query["estimatedHours"]);
             let nearest = nearest_on_track(user, &track);
             let progress = track_progress(user, &track);
+            assert_eq!(measured.progress(user), progress, "{label}, position {i}");
             self.check(
                 "positions",
                 &format!("{label}, position {i}"),

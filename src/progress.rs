@@ -23,84 +23,108 @@ pub struct TrackProgress {
     pub offset_m: f64,
 }
 
-/// Finds the user on the track.
+/// A track with its distances already summed up, for asking about many positions.
 ///
-/// On a track that comes back over the same points both passes are equally near, and the last bit of a
-/// cosine decides which one `along_m` refers to. PLAN.md calls these knife-edge cases.
+/// The original sums up the whole track on every call. The results are the same.
+#[derive(Debug, Clone)]
+pub struct MeasuredTrack<'a> {
+    points: &'a [Point],
+    /// Metres from the start to each point.
+    cumulative: Vec<f64>,
+}
+
+/// Finds the user on the track. For many positions on one track use [`MeasuredTrack`].
 ///
 /// Original: `trackProgress`.
 pub fn track_progress(point: Point, track: &[Point]) -> TrackProgress {
-    if track.len() < 2 {
-        return TrackProgress {
-            along_m: 0.0,
-            last_pass_m: None,
-            total_m: 0.0,
-            offset_m: nearest_on_track(point, track).distance_m,
-        };
-    }
+    MeasuredTrack::new(track).progress(point)
+}
 
-    let mut total_m = 0.0;
-    let mut cumulative = Vec::with_capacity(track.len());
-    cumulative.push(0.0);
-    for segment in track.windows(2) {
-        total_m += haversine_meters(segment[0], segment[1]);
+impl<'a> MeasuredTrack<'a> {
+    pub fn new(points: &'a [Point]) -> Self {
+        let mut total_m = 0.0;
+        let mut cumulative = Vec::with_capacity(points.len());
         cumulative.push(total_m);
-    }
-
-    // Not the same grouping as in `nearest_on_track`: the two originals differ in this too.
-    let cos_lat = to_rad(point.lat).cos();
-    let to_xy = |p: Point| {
-        (
-            (p.lon - point.lon) * METERS_PER_DEGREE * cos_lat,
-            (p.lat - point.lat) * METERS_PER_DEGREE,
-        )
-    };
-
-    let mut best_dist_sq = f64::INFINITY;
-    let mut best_index = 0;
-    let mut best_t = 0.0;
-    for (i, segment) in track.windows(2).enumerate() {
-        let (ax, ay) = to_xy(segment[0]);
-        let (bx, by) = to_xy(segment[1]);
-        let (dx, dy) = (bx - ax, by - ay);
-        let t = segment_fraction(-ax * dx - ay * dy, dx * dx + dy * dy);
-        let (x, y) = (ax + t * dx, ay + t * dy);
-        let dist_sq = x * x + y * y;
-        if dist_sq < best_dist_sq {
-            (best_dist_sq, best_index, best_t) = (dist_sq, i, t);
+        for segment in points.windows(2) {
+            total_m += haversine_meters(segment[0], segment[1]);
+            cumulative.push(total_m);
         }
+        Self { points, cumulative }
     }
-    let at = |i: usize, t: f64| cumulative[i] + (cumulative[i + 1] - cumulative[i]) * t;
-    let along_m = at(best_index, best_t);
 
-    // Other passes are looked for around the nearest point of the track, not around the user: someone
-    // standing between the two sides of a loop is still on one side only.
-    let (a, b) = (track[best_index], track[best_index + 1]);
-    let (here_x, here_y) = to_xy(Point {
-        lat: a.lat + (b.lat - a.lat) * best_t,
-        lon: a.lon + (b.lon - a.lon) * best_t,
-    });
-    let mut last_pass_m = along_m;
-    let mut pass_dist = f64::INFINITY; // closest approach within the current pass
-    for (i, segment) in track.windows(2).enumerate().skip(best_index + 1) {
-        let (ax, ay) = to_xy(segment[0]);
-        let (bx, by) = to_xy(segment[1]);
-        let (dx, dy) = (bx - ax, by - ay);
-        let t = segment_fraction((here_x - ax) * dx + (here_y - ay) * dy, dx * dx + dy * dy);
-        let dist = (ax + t * dx - here_x).hypot(ay + t * dy - here_y);
-        if dist > SAME_TRAIL_M {
-            pass_dist = f64::INFINITY;
-        } else if dist < pass_dist {
-            pass_dist = dist;
-            last_pass_m = at(i, t);
+    /// Finds the user on the track.
+    ///
+    /// On a track that comes back over the same points both passes are equally near, and the last bit of
+    /// a cosine decides which one `along_m` refers to. PLAN.md calls these knife-edge cases.
+    pub fn progress(&self, point: Point) -> TrackProgress {
+        let Self {
+            points: track,
+            cumulative,
+        } = self;
+        if track.len() < 2 {
+            return TrackProgress {
+                along_m: 0.0,
+                last_pass_m: None,
+                total_m: 0.0,
+                offset_m: nearest_on_track(point, track).distance_m,
+            };
         }
-    }
 
-    TrackProgress {
-        along_m,
-        last_pass_m: Some(last_pass_m),
-        total_m,
-        offset_m: best_dist_sq.sqrt(),
+        // Not the same grouping as in `nearest_on_track`: the two originals differ in this too.
+        let cos_lat = to_rad(point.lat).cos();
+        let to_xy = |p: Point| {
+            (
+                (p.lon - point.lon) * METERS_PER_DEGREE * cos_lat,
+                (p.lat - point.lat) * METERS_PER_DEGREE,
+            )
+        };
+
+        let mut best_dist_sq = f64::INFINITY;
+        let mut best_index = 0;
+        let mut best_t = 0.0;
+        for (i, segment) in track.windows(2).enumerate() {
+            let (ax, ay) = to_xy(segment[0]);
+            let (bx, by) = to_xy(segment[1]);
+            let (dx, dy) = (bx - ax, by - ay);
+            let t = segment_fraction(-ax * dx - ay * dy, dx * dx + dy * dy);
+            let (x, y) = (ax + t * dx, ay + t * dy);
+            let dist_sq = x * x + y * y;
+            if dist_sq < best_dist_sq {
+                (best_dist_sq, best_index, best_t) = (dist_sq, i, t);
+            }
+        }
+        let at = |i: usize, t: f64| cumulative[i] + (cumulative[i + 1] - cumulative[i]) * t;
+        let along_m = at(best_index, best_t);
+
+        // Other passes are looked for around the nearest point of the track, not around the user: someone
+        // standing between the two sides of a loop is still on one side only.
+        let (a, b) = (track[best_index], track[best_index + 1]);
+        let (here_x, here_y) = to_xy(Point {
+            lat: a.lat + (b.lat - a.lat) * best_t,
+            lon: a.lon + (b.lon - a.lon) * best_t,
+        });
+        let mut last_pass_m = along_m;
+        let mut pass_dist = f64::INFINITY; // closest approach within the current pass
+        for (i, segment) in track.windows(2).enumerate().skip(best_index + 1) {
+            let (ax, ay) = to_xy(segment[0]);
+            let (bx, by) = to_xy(segment[1]);
+            let (dx, dy) = (bx - ax, by - ay);
+            let t = segment_fraction((here_x - ax) * dx + (here_y - ay) * dy, dx * dx + dy * dy);
+            let dist = (ax + t * dx - here_x).hypot(ay + t * dy - here_y);
+            if dist > SAME_TRAIL_M {
+                pass_dist = f64::INFINITY;
+            } else if dist < pass_dist {
+                pass_dist = dist;
+                last_pass_m = at(i, t);
+            }
+        }
+
+        TrackProgress {
+            along_m,
+            last_pass_m: Some(last_pass_m),
+            total_m: cumulative[track.len() - 1],
+            offset_m: best_dist_sq.sqrt(),
+        }
     }
 }
 
@@ -239,6 +263,16 @@ mod tests {
         assert_eq!(empty.offset_m, f64::INFINITY);
         let one = track_progress(p(42.0, 74.0), &[p(43.0, 74.0)]);
         assert!((one.offset_m - 111_194.92664455874).abs() < 1e-6);
+    }
+
+    #[test]
+    fn a_measured_track_answers_many_positions() {
+        let track = line();
+        let measured = MeasuredTrack::new(&track);
+        for lon in [74.47, 74.4833, 74.49, 74.51] {
+            let user = p(42.5601, lon);
+            assert_eq!(measured.progress(user), track_progress(user, &track));
+        }
     }
 
     #[test]
