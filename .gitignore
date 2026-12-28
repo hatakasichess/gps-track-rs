@@ -9,3 +9,5 @@ __pycache__/
 .venv/
 # Generated cases: npm run cases
 data/
+# Local build settings (where the build output goes)
+.cargo/

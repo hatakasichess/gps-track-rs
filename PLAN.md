@@ -6,7 +6,7 @@ Port the GPS track logic of AlaToo Guard from TypeScript to Rust and show that b
 `9534f07fc2ee97390efbb4184f80b991ea99f023`. The two files used are copied unchanged into `ts/vendor/`;
 a test checks their hashes.
 
-**State:** the TypeScript side of the test is written. There is no Rust code yet.
+**State:** the TypeScript side of the test is written. The functions are being ported one at a time.
 
 ## 1. What is ported
 

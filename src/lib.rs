@@ -1,0 +1,3 @@
+//! GPS track logic of AlaToo Guard, ported from TypeScript. See PLAN.md for the rules of the port.
+
+pub mod geo;

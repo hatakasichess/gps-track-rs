@@ -1,0 +1,8 @@
+[package]
+name = "gps-track"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "GPS track logic of AlaToo Guard, ported from TypeScript"
+repository = "https://github.com/hatakasichess/gps-track-rs"
+publish = false
