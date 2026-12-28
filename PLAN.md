@@ -6,7 +6,7 @@ Port the GPS track logic of AlaToo Guard from TypeScript to Rust and show that b
 `9534f07fc2ee97390efbb4184f80b991ea99f023`. The two files used are copied unchanged into `ts/vendor/`;
 a test checks their hashes.
 
-**State:** the TypeScript side of the test is written. The functions are being ported one at a time.
+**State:** the port, the comparison, the command-line tool and the CI file are written.
 
 ## 1. What is ported
 
@@ -26,17 +26,22 @@ Coordinates are WGS84 degrees. The app stores a track as `[lon, lat]` pairs; dis
 | `trackProgress` | Distance along the track to the nearest point, and to the last pass of the same place (within 40 m) |
 | `computeSunsetMs` | Sunset by the NOAA formulas; nothing on polar day or night |
 
+The names in Rust follow Rust habits: `nearest_on_track`, `bearing_degrees`, `OffTrailState::next`,
+`sunset_ms`; the comment of each function names its original. All of it was written by coding agents.
+
 ### Where a literal translation would be wrong
 
 | TypeScript | Rust |
 |---|---|
 | `Math.max(NaN, 0)` is `NaN` | `f64::max` returns the other number, `0`. Matters in `effectiveTrailDistance` |
 | `Math.hypot`, `sin`, `cos`, `atan2` | Another implementation; the last bits may differ |
+| `(deg * Math.PI) / 180` | `deg.to_radians()` multiplies by a ready-made constant, so the last bits may differ. Write the formula out |
 | `Math.round(-2.5)` is `-2` | `(-2.5).round()` is `-3`. Harmless here: the climb is never negative |
 | `number \| null \| undefined` | `Option<f64>` |
 | `lastPassM?` missing | `Option<f64>`; the function sets it for every track of 2 or more points |
 | `{ level: 'ok' \| 'soon' \| 'now' }` | An `enum`, so a wrong value does not compile |
 | `new Date(ms)` and `Date.UTC` | Whole-day arithmetic on `i64` with `div_euclid`; range 1970-2100 |
+| `(lon - lon0) * 111320 * cosLat` in one file, `(lon - lon0) * (111320 * cosLat)` in the other | Both groupings are kept: they may differ in the last bit |
 | Division by zero gives `Infinity`, no error | The same for `f64` |
 
 Tracks near the 180th meridian are out of scope: the original does not handle them.
@@ -119,35 +124,34 @@ file (73 MB) is not committed; `--out` may point to another drive, and so may th
 
 ## 4. Measuring speed
 
+`npm run bench` starts `examples/bench.rs` and `ts/src/bench-ts.ts`.
+
 - Same machine, same tracks in the same order, one thread, everything already in memory. Reading JSON is not
   timed.
-- Rust in release mode; Node with a warm-up until the times are steady, because V8 compiles while running.
-- Three workloads: `trackProgress` on tracks of 100, 1,000 and 10,000 points; `summarizeBreadcrumbs`; and the
-  off-trail alarm.
-- At least 30 samples per side, alternating between the two programs. Report the median and the spread, not
-  the best run.
-- Each run adds up its results and prints the sum, so the compiler cannot remove the work, and both sums are
-  compared.
-- The same algorithm on both sides. An improved Rust version, if any, gets its own row.
-- Start-up time is a separate number: it matters for a command-line tool and not for a library.
-- Run only when no other heavy program is running. CPU, OS, Node and rustc versions go next to the numbers.
+- Rust in release mode; both sides get a warm-up, because V8 compiles while running.
+- Workloads: `trackProgress` on tracks of 100, 1,000 and 10,000 points, `summarizeBreadcrumbs` on 10,000 points,
+  and one GPS fix of the off-trail alarm.
+- The two programs take turns for 10 rounds, each time as a new process, 5 samples per round: 50 samples per
+  side. Reported are the median and the 10th and 90th percentile, not the best run.
+- Each run adds up its results. The sums are compared, and the compiler cannot remove the work.
+- The same algorithm on both sides. The original measures the whole track again on every call.
+  `MeasuredTrack` does it once and is reported apart, against the plain Rust version.
+- Only when no other heavy program is running. CPU, OS, Node and rustc versions go next to the numbers.
 - The result is reported whatever it is. The app itself does not need more speed: one call per GPS fix is
   already cheap.
 
-## 5. Stages
+## 5. Checks
 
-1. **TypeScript side and plan.** Done.
-2. **Library.** One function at a time, each with unit tests.
-3. **Differential test.** The golden file in `cargo test`; the full 5,000 tracks as a separate command.
-4. **CI.** `cargo fmt --check`, `cargo clippy -- -D warnings` and tests on Linux and Windows, because their
-   maths libraries differ. A second job generates cases with a new seed and runs the full test.
-5. **Command-line tool.** `gps-track info track.gpx`: length, climb, loop or not.
-6. **Speed,** then the README with the measured numbers.
+- `cargo test`: unit tests, the command-line tool, and `testdata/golden.jsonl`.
+- The full comparison: 5,000 tracks from a file named in `GPS_CASES`.
+- `tools/planted_bugs.py`: does the comparison notice small mistakes?
+- CI: `cargo fmt`, `cargo clippy -- -D warnings` and tests on Linux and Windows, because their maths libraries
+  differ; and the full comparison on both with new random tracks on every run (the seed is the run number).
 
-Done when CI is green, the differential test passes at the tolerance above and the README has measured
-numbers with the method.
+Done when CI is green, the comparison passes at the tolerance above and the README has measured numbers with the
+method.
 
-## 6. Found in the TypeScript so far
+## 6. Found in the TypeScript
 
 Reported, not fixed here. The port copies the behaviour of the pinned commit.
 
