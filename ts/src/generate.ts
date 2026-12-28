@@ -43,6 +43,16 @@ export interface OffTrailInput {
   fixes: { distanceM: number; accuracyM: number | null; nowMs: number }[];
 }
 
+export interface SunInput {
+  id: number;
+  lat: number;
+  lon: number;
+  dayMs: number;
+  returnHours: number;
+  /** "now" relative to the turn-back moment; includes the exact boundaries. */
+  nowOffsetMs: number;
+}
+
 const M_PER_DEG = 111_320;
 const round = (value: number, digits: number) => Number(value.toFixed(digits));
 
@@ -210,4 +220,19 @@ export function generateOffTrail(seed: number, id: number): OffTrailInput {
     nowMs += rng.chance(0.2) ? rng.pick([0, 299_999, 300_000, 300_001, -60_000]) : rng.int(1_000, 120_000);
   }
   return { id, fixes };
+}
+
+export function generateSun(seed: number, id: number): SunInput {
+  const rng = Rng.forItem(seed, 3, id);
+  const home = rng.chance(0.6);
+  // 1970-2100, whole milliseconds. Every latitude, so that polar day and night occur.
+  const dayMs = rng.int(0, 47_482) * 86_400_000 + rng.pick([0, 1, 43_200_000, 86_399_999, rng.int(0, 86_399_999)]);
+  return {
+    id,
+    lat: round(home ? rng.range(39.2, 43.3) : rng.range(-89, 89), 6),
+    lon: round(home ? rng.range(69.3, 80.3) : rng.range(-180, 180), 6),
+    dayMs,
+    returnHours: round(rng.range(0, 10), 3),
+    nowOffsetMs: rng.pick([0, -1, 1, -1_800_000, -1_800_001, -1_799_999, rng.int(-20_000_000, 20_000_000)])
+  };
 }

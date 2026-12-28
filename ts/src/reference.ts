@@ -4,6 +4,7 @@ import {
   distanceToPolylineMeters
 } from '../vendor/alatoo-guard/src/utils/geo.ts';
 import {
+  computeSunsetMs,
   effectiveTrailDistance,
   estimateHoursToFinish,
   estimateReturnHours,
@@ -11,9 +12,10 @@ import {
   isLoopTrack,
   nextOffTrailState,
   summarizeBreadcrumbs,
-  trackProgress
+  trackProgress,
+  turnBackStatus
 } from '../vendor/alatoo-guard/src/utils/trailSafety.ts';
-import type { LonLat, OffTrailInput, Query, TrackInput } from './generate.ts';
+import type { LonLat, OffTrailInput, Query, SunInput, TrackInput } from './generate.ts';
 
 export type Fields = Record<string, number | boolean | string | null>;
 
@@ -50,4 +52,19 @@ export function offTrailFields(input: OffTrailInput): Fields[] {
     state = next.state;
     return { effectiveM: effectiveTrailDistance(fix.distanceM, fix.accuracyM), ...state, alert: next.alert };
   });
+}
+
+export function sunsetFields(input: SunInput): Fields {
+  return { sunsetMs: computeSunsetMs(input.lat, input.lon, input.dayMs) };
+}
+
+/**
+ * The turn-back check gets its sunset as an input, not from the Rust sunset: the level flips exactly
+ * at the boundary, so the last-bit difference of a cosine must not leak into it.
+ */
+export function turnBackCase(input: SunInput): { sunsetMs: number; nowMs: number; expected: Fields } {
+  const sunsetMs = computeSunsetMs(input.lat, input.lon, input.dayMs) ?? input.dayMs;
+  const { turnBackAtMs } = turnBackStatus(sunsetMs, input.returnHours, 0);
+  const nowMs = turnBackAtMs + input.nowOffsetMs;
+  return { sunsetMs, nowMs, expected: { ...turnBackStatus(sunsetMs, input.returnHours, nowMs) } };
 }

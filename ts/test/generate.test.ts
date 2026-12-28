@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { generateOffTrail, generateTrack, SHAPES } from '../src/generate.ts';
-import { offTrailFields, trackFields } from '../src/reference.ts';
+import { generateOffTrail, generateSun, generateTrack, SHAPES } from '../src/generate.ts';
+import { offTrailFields, sunsetFields, trackFields } from '../src/reference.ts';
 
 const tracks = Array.from({ length: 700 }, (_, id) => generateTrack(1, id));
 const same = (a: readonly number[], b: readonly number[]) => a[0] === b[0] && a[1] === b[1];
@@ -9,6 +9,7 @@ const same = (a: readonly number[], b: readonly number[]) => a[0] === b[0] && a[
 test('the same seed gives the same case, another seed another one', () => {
   assert.deepEqual(generateTrack(1, 5), tracks[5]);
   assert.deepEqual(generateOffTrail(1, 5), generateOffTrail(1, 5));
+  assert.deepEqual(generateSun(1, 5), generateSun(1, 5));
   assert.notDeepEqual(generateTrack(2, 5).polyline, tracks[5].polyline);
 });
 
@@ -56,4 +57,9 @@ test('off-trail sequences raise, repeat and clear the alarm', () => {
     });
   }
   assert.ok(raised > 50 && repeated > 50 && cleared > 50, `${raised} ${repeated} ${cleared}`);
+});
+
+test('some days have no sunset', () => {
+  const none = Array.from({ length: 700 }, (_, id) => sunsetFields(generateSun(1, id))).filter((s) => s.sunsetMs === null);
+  assert.ok(none.length > 10 && none.length < 200, String(none.length));
 });
