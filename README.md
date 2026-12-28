@@ -1,5 +1,7 @@
 # gps-track-rs
 
+[![CI](https://github.com/hatakasichess/gps-track-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/hatakasichess/gps-track-rs/actions/workflows/ci.yml)
+
 A Rust port of the GPS track logic of [AlaToo Guard](https://github.com/hatakasichess/alatoo-guard), a mountain
 safety app: distance along a track, leaving the trail, the way back and sunset. The point of the project is the
 proof that the port gives the same results as the TypeScript original.
@@ -8,11 +10,13 @@ proof that the port gives the same results as the TypeScript original.
 
 **Same results.** The original and the port were compared on 10,000 random tracks (two seeds), with 80,000
 positions of a person, 400,000 GPS fixes for the off-trail alarm and 10,000 sunsets. No differences beyond the
-tolerance.
+tolerance. That was on Windows; on Linux, where the maths library is another one, the first 5,000 tracks gave no
+differences either, and CI compares 5,000 new tracks on both systems at every push
+([reports](results/)).
 
 | | Largest difference | Tolerance |
 |---|---|---|
-| Distances | 9.8e-12 m | 1e-6 m |
+| Distances | 1.1e-11 m | 1e-6 m |
 | Bearing | 2.1e-7 degrees | 1e-4 degrees |
 | Hours | 5.2e-14 h | 1e-9 h |
 | Sunset | 0 ms | 0.01 ms |
@@ -20,7 +24,7 @@ tolerance.
 
 About 6% of the positions are *knife-edge cases*: on a trail walked up and down over the same points, both
 passes are equally near, and the last bit of a cosine decides which one is "nearest". For these the test accepts
-any answer the original itself gives when its maths functions move by 1-2 units in the last place. 179 of the
+any answer the original itself gives when its maths functions move by 1-2 units in the last place. On Windows 179 of the
 80,000 positions needed that. [PLAN.md](PLAN.md#knife-edge-cases) explains the rule.
 
 **The test notices mistakes.** 24 small bugs were planted in the port one at a time. The 5,000-track comparison
