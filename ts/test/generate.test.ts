@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { generateTrack, SHAPES } from '../src/generate.ts';
+import { trackFields } from '../src/reference.ts';
 
 const tracks = Array.from({ length: 700 }, (_, id) => generateTrack(1, id));
 const same = (a: readonly number[], b: readonly number[]) => a[0] === b[0] && a[1] === b[1];
@@ -33,4 +34,9 @@ test('an exact out-and-back without repeated points reads the same from both end
   const exact = tracks.filter((t) => t.shape === 'out_and_back_exact' && t.duplicates === 0);
   assert.ok(exact.length > 30);
   for (const t of exact) assert.deepEqual([...t.polyline].reverse(), t.polyline);
+});
+
+test('loops fall on both sides of the 300 m limit', () => {
+  const loops = tracks.filter((t) => t.shape === 'loop').map((t) => trackFields(t).isLoop);
+  assert.ok(loops.includes(true) && loops.includes(false));
 });
