@@ -1,0 +1,10 @@
+{
+  "name": "gps-track-rs-reference",
+  "private": true,
+  "description": "TypeScript side of the differential test. No npm dependencies: Node runs the .ts files directly.",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "test": "node --import ./ts/hooks.mjs --test \"ts/test/*.test.ts\""
+  }
+}
