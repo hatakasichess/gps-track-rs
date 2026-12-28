@@ -108,7 +108,8 @@ npm run cases -- --tracks 5000 --seed 1 --out data/cases.jsonl
 ```
 
 The output is JSON Lines: one case per line, so neither side has to hold the whole file in memory. The big
-file (73 MB) is not committed. `testdata/golden.jsonl` (21 tracks) is, so that `cargo test` works without Node.
+file (73 MB) is not committed; `--out` may point to another drive, and so may the Rust build output, with the
+`CARGO_TARGET_DIR` environment variable. `testdata/golden.jsonl` (21 tracks) is, so that `cargo test` works without Node.
 
 ## 4. Measuring speed
 
