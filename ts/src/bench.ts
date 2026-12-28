@@ -47,14 +47,27 @@ try {
     for (const one of round % 2 ? both.reverse() : both) one();
   }
 
+  const sameSum = (name: string, a: number, b: number) => {
+    if (!(Math.abs(a - b) <= 1e-9 * Math.abs(a))) throw new Error(`${name}: different results, ${a} and ${b}`);
+  };
   const work = Object.fromEntries(
     Object.keys(ts).map((name) => {
-      const [a, b] = [ts[name].sum, rust[name].sum];
-      if (!(Math.abs(a - b) <= 1e-9 * Math.abs(a))) throw new Error(`${name}: different results, ${a} and ${b}`);
+      sameSum(name, ts[name].sum, rust[name].sum);
       const typescript = describe(ts[name].nsPerCall);
       const rustTimes = describe(rust[name].nsPerCall);
       return [name, { typescript, rust: rustTimes, timesFaster: digits(typescript.medianNs / rustTimes.medianNs) }];
     })
+  );
+  // Only Rust has this version, so it is compared with the plain Rust one and not with TypeScript.
+  const improved = Object.fromEntries(
+    Object.keys(rust)
+      .filter((name) => name.startsWith('MeasuredTrack'))
+      .map((name) => {
+        const plain = rust[name.replace('MeasuredTrack', 'trackProgress')];
+        sameSum(name, plain.sum, rust[name].sum);
+        const times = describe(rust[name].nsPerCall);
+        return [name, { rust: times, timesFasterThanPlainRust: digits(describe(plain.nsPerCall).medianNs / times.medianNs) }];
+      })
   );
   const report = {
     cpu: cpus()[0].model.trim(),
@@ -63,7 +76,8 @@ try {
     node: process.version,
     rustc: execFileSync('rustc', ['--version'], { encoding: 'utf8' }).trim(),
     method: { rounds: ROUNDS, ...SETTINGS, samplesPerSide: ROUNDS * SETTINGS.samples },
-    work
+    work,
+    improved
   };
   const text = `${JSON.stringify(report, null, 2)}\n`;
   if (out) writeFileSync(out, text);

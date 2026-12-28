@@ -7,7 +7,9 @@ use std::{env, fs};
 
 use gps_track::geo::Point;
 use gps_track::off_trail::OffTrailState;
-use gps_track::progress::{Breadcrumb, summarize_breadcrumbs, track_progress};
+use gps_track::progress::{
+    Breadcrumb, MeasuredTrack, TrackProgress, summarize_breadcrumbs, track_progress,
+};
 use serde_json::{Value, json};
 
 fn number(value: &Value) -> f64 {
@@ -73,15 +75,26 @@ fn main() {
     for case in data["progress"].as_array().expect("a list") {
         let track = points(&case["polyline"]);
         let users = points(&case["users"]);
+        let sum = |p: TrackProgress| p.along_m + p.last_pass_m.unwrap_or(0.0) + p.offset_m;
+
         let run = || {
-            let mut sum = 0.0;
-            for &user in black_box(&users) {
-                let p = track_progress(user, black_box(&track));
-                sum += p.along_m + p.last_pass_m.unwrap_or(0.0) + p.offset_m;
-            }
-            sum
+            let users = black_box(&users).iter();
+            users
+                .map(|&user| sum(track_progress(user, black_box(&track))))
+                .sum()
         };
         let name = format!("trackProgress, {} points", case["points"]);
+        result.insert(name, measure(&settings, users.len(), run));
+
+        // The improved version: the track is measured once, outside the timed part.
+        let measured = MeasuredTrack::new(&track);
+        let run = || {
+            let users = black_box(&users).iter();
+            users
+                .map(|&user| sum(black_box(&measured).progress(user)))
+                .sum()
+        };
+        let name = format!("MeasuredTrack, {} points", case["points"]);
         result.insert(name, measure(&settings, users.len(), run));
     }
 
