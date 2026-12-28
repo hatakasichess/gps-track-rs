@@ -38,6 +38,11 @@ export interface TrackInput {
   queries: Query[];
 }
 
+export interface OffTrailInput {
+  id: number;
+  fixes: { distanceM: number; accuracyM: number | null; nowMs: number }[];
+}
+
 const M_PER_DEG = 111_320;
 const round = (value: number, digits: number) => Number(value.toFixed(digits));
 
@@ -187,4 +192,22 @@ export function generateTrack(seed: number, id: number): TrackInput {
   }
 
   return { id, shape, noiseM, gaps, duplicates, spikes, polyline: pts.map(lonLat), alt, queries };
+}
+
+export function generateOffTrail(seed: number, id: number): OffTrailInput {
+  const rng = Rng.forItem(seed, 2, id);
+  let nowMs = 1_790_000_000_000 + rng.int(0, 86_400_000);
+  let distance = rng.range(0, 200);
+  const fixes: OffTrailInput['fixes'] = [];
+  for (let i = 0; i < 40; i++) {
+    distance = Math.abs(distance + rng.range(-60, 60));
+    let distanceM = distance;
+    if (rng.chance(0.15)) distanceM = rng.pick([0, 60, 100, 110, 150, 5000, 5000.001, 9000, Infinity, NaN]);
+    let accuracyM: number | null = rng.range(3, 70);
+    if (rng.chance(0.2)) accuracyM = rng.pick([null, 0, -5, 10, 50, 500, Infinity, NaN]);
+    fixes.push({ distanceM, accuracyM, nowMs });
+    // Includes the exact repeat interval, a fix with the same time and a clock that went back.
+    nowMs += rng.chance(0.2) ? rng.pick([0, 299_999, 300_000, 300_001, -60_000]) : rng.int(1_000, 120_000);
+  }
+  return { id, fixes };
 }

@@ -4,13 +4,16 @@ import {
   distanceToPolylineMeters
 } from '../vendor/alatoo-guard/src/utils/geo.ts';
 import {
+  effectiveTrailDistance,
   estimateHoursToFinish,
   estimateReturnHours,
+  INITIAL_OFF_TRAIL_STATE,
   isLoopTrack,
+  nextOffTrailState,
   summarizeBreadcrumbs,
   trackProgress
 } from '../vendor/alatoo-guard/src/utils/trailSafety.ts';
-import type { LonLat, Query, TrackInput } from './generate.ts';
+import type { LonLat, OffTrailInput, Query, TrackInput } from './generate.ts';
 
 export type Fields = Record<string, number | boolean | string | null>;
 
@@ -38,4 +41,13 @@ export function queryFields(polyline: LonLat[], query: Query): Fields {
     returnHours: estimateReturnHours(progress, query.estimatedHours, loop),
     finishHours: estimateHoursToFinish(progress, query.estimatedHours, loop)
   };
+}
+
+export function offTrailFields(input: OffTrailInput): Fields[] {
+  let state = INITIAL_OFF_TRAIL_STATE;
+  return input.fixes.map((fix) => {
+    const next = nextOffTrailState(state, fix.distanceM, fix.accuracyM, fix.nowMs);
+    state = next.state;
+    return { effectiveM: effectiveTrailDistance(fix.distanceM, fix.accuracyM), ...state, alert: next.alert };
+  });
 }
