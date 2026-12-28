@@ -146,7 +146,7 @@ file (73 MB) is not committed; `--out` may point to another drive, and so may th
 - The full comparison: 5,000 tracks from a file named in `GPS_CASES`.
 - `tools/planted_bugs.py`: does the comparison notice small mistakes?
 - CI: `cargo fmt`, `cargo clippy -- -D warnings` and tests on Linux and Windows, because their maths libraries
-  differ; and the full comparison on both with new random tracks on every run (the seed is the run number).
+  differ; and the full comparison on both with new random tracks on every run (the run number is part of the seed).
 
 Done when CI is green, the comparison passes at the tolerance above and the README has measured numbers with the
 method.

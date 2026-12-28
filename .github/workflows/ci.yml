@@ -25,7 +25,7 @@ jobs:
       - run: cargo test --locked
 
   same-results:
-    # New random tracks on every run: the seed is the run number.
+    # New random tracks on every run: 1000 before the run number, so run 7 has seed 10007.
     strategy:
       fail-fast: false
       matrix:
@@ -40,6 +40,6 @@ jobs:
         with:
           node-version: 24
       - run: npm test
-      - run: npm run cases -- --tracks 5000 --seed ${{ github.run_number }}
+      - run: npm run cases -- --tracks 5000 --seed 1000${{ github.run_number }}
       - run: rustup update stable --no-self-update && rustup default stable
       - run: cargo test --locked --release --test differential -- --ignored --nocapture
