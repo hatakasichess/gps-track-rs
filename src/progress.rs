@@ -8,6 +8,8 @@ use crate::geo::{
 const SAME_TRAIL_M: f64 = 40.0;
 /// Start and finish closer than this make a loop.
 const LOOP_GAP_M: f64 = 300.0;
+/// Altitude changes smaller than this are GPS noise.
+const CLIMB_NOISE_M: f64 = 5.0;
 
 /// Where on the track the user is.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -157,6 +159,50 @@ pub fn estimate_hours_to_finish(
     remaining * hours
 }
 
+/// A recorded point; many devices leave out the altitude.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Breadcrumb {
+    pub point: Point,
+    pub altitude_m: Option<f64>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct WalkSummary {
+    pub distance_m: f64,
+    /// Whole metres.
+    pub climb_m: f64,
+}
+
+/// Distance walked and climb; altitude changes under 5 m are ignored.
+///
+/// Original: `summarizeBreadcrumbs`.
+pub fn summarize_breadcrumbs(crumbs: &[Breadcrumb]) -> WalkSummary {
+    let mut distance_m = 0.0;
+    for pair in crumbs.windows(2) {
+        distance_m += haversine_meters(pair[0].point, pair[1].point);
+    }
+
+    let mut climb_m = 0.0;
+    let mut altitudes = crumbs
+        .iter()
+        .filter_map(|c| c.altitude_m)
+        .filter(|a| a.is_finite());
+    if let Some(mut reference) = altitudes.next() {
+        for altitude in altitudes {
+            if altitude - reference >= CLIMB_NOISE_M {
+                climb_m += altitude - reference;
+                reference = altitude;
+            } else if reference - altitude >= CLIMB_NOISE_M {
+                reference = altitude;
+            }
+        }
+    }
+    WalkSummary {
+        distance_m,
+        climb_m: climb_m.round(),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -252,5 +298,27 @@ mod tests {
             estimate_hours_to_finish(&progress(4000.0, None), 4.0, false),
             0.0
         );
+    }
+
+    #[test]
+    fn climb_ignores_altitude_noise_and_missing_values() {
+        let altitudes = [
+            Some(2000.0),
+            Some(2003.0),
+            None,
+            Some(f64::NAN),
+            Some(1998.0),
+            Some(2050.0),
+        ];
+        let crumbs: Vec<Breadcrumb> = altitudes
+            .into_iter()
+            .map(|altitude_m| Breadcrumb {
+                point: p(42.56, 74.48),
+                altitude_m,
+            })
+            .collect();
+        let got = summarize_breadcrumbs(&crumbs);
+        assert_eq!((got.distance_m, got.climb_m), (0.0, 50.0));
+        assert_eq!(summarize_breadcrumbs(&[]).climb_m, 0.0);
     }
 }
