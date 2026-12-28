@@ -23,3 +23,23 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
+
+  same-results:
+    # New random tracks on every run: the seed is the run number.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      GPS_CASES: ${{ github.workspace }}/data/cases.jsonl
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm test
+      - run: npm run cases -- --tracks 5000 --seed ${{ github.run_number }}
+      - run: rustup update stable --no-self-update && rustup default stable
+      - run: cargo test --locked --release --test differential -- --ignored --nocapture
