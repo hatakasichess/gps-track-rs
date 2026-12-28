@@ -18,43 +18,43 @@
       "tracks": 715,
       "points": 62876,
       "queries": 5720,
-      "knifeEdge": 38
+      "knifeEdge": 48
     },
     "out_and_back_exact": {
       "tracks": 715,
       "points": 130437,
       "queries": 5720,
-      "knifeEdge": 1593
+      "knifeEdge": 2097
     },
     "out_and_back_noisy": {
       "tracks": 714,
       "points": 90820,
       "queries": 5712,
-      "knifeEdge": 12
+      "knifeEdge": 13
     },
     "loop": {
       "tracks": 714,
       "points": 148750,
       "queries": 5712,
-      "knifeEdge": 34
+      "knifeEdge": 43
     },
     "lollipop": {
       "tracks": 714,
       "points": 275783,
       "queries": 5712,
-      "knifeEdge": 184
+      "knifeEdge": 255
     },
     "switchbacks": {
       "tracks": 714,
       "points": 56188,
       "queries": 5712,
-      "knifeEdge": 27
+      "knifeEdge": 36
     },
     "tiny": {
       "tracks": 714,
       "points": 2815,
       "queries": 5712,
-      "knifeEdge": 5
+      "knifeEdge": 7
     }
   },
   "damage": {
@@ -65,7 +65,7 @@
     "loops": 3051
   },
   "knifeEdge": {
-    "queries": 1893,
+    "queries": 2499,
     "tracks": 0
   },
   "tolerance": {
@@ -84,22 +84,22 @@
   },
   "maxChangeUnder1To2Ulp": {
     "isLoop": 0,
-    "distanceM": 2.1827872842550278e-11,
+    "distanceM": 3.2741809263825417e-11,
     "gainM": 0,
-    "nearestM": 2.3646862246096134e-10,
+    "nearestM": 2.3283064365386963e-10,
     "nearestLon": 0,
     "nearestLat": 7.105427357601002e-15,
-    "bearingDeg": 0.0000034831305697480275,
-    "alongM": 3.4924596548080444e-10,
-    "lastPassM": 9.540599421598017e-10,
-    "totalM": 2.1827872842550278e-11,
-    "offsetM": 4.547473508864641e-12,
+    "bearingDeg": 0.000004353912402166316,
+    "alongM": 3.469722287263721e-10,
+    "lastPassM": 9.549694368615746e-10,
+    "totalM": 3.2741809263825417e-11,
+    "offsetM": 7.275957614183426e-12,
     "returnHours": 2.7711166694643907e-13,
     "finishHours": 5.311306949806749e-13,
     "sunsetMs": 0.0000019073486328125
   },
   "file": {
-    "bytes": 72571847,
-    "sha256": "1ec06b456358febbba0f6decec63605f86212c97ec9b84e86885bd6e1d751936"
+    "bytes": 72765921,
+    "sha256": "4890fe76c45bd92ae1ea577ad6dec3a077bf540e815b2962a279bf8e60bcf892"
   }
 }

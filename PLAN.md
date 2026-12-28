@@ -55,14 +55,14 @@ operations is the same. Rust does not fuse or reorder them on its own. So:
 ### Tolerance
 
 It was fixed before any Rust existed. `ts/src/perturb.ts` runs the original with every function from rule 2
-pushed 1-2 units in the last place: all down, all up, and four random mixtures. The largest change over
+moved by 1 or 2 units in the last place (ulp): all down, all up, and four random mixtures. The largest change over
 5,000 tracks and 40,000 positions ([results/ts-reference.json](results/ts-reference.json)):
 
 | Value | Largest change | Tolerance |
 |---|---|---|
-| Distances | 9.5e-10 m | 1e-6 m |
+| Distances | 9.6e-10 m | 1e-6 m |
 | Nearest point | 7.1e-15 degrees | 1e-10 degrees |
-| Bearing | 3.5e-6 degrees (user a few centimetres from the target) | 1e-4 degrees |
+| Bearing | 4.4e-6 degrees (user a few centimetres from the target) | 1e-4 degrees |
 | Hours | 5.3e-13 h | 1e-9 h |
 | Sunset | 1.9e-6 ms | 0.01 ms |
 
@@ -78,8 +78,14 @@ that, and hiding such cases would be dishonest. So:
 - Rust must match the normal answer or one stored answer **completely**, all fields at once.
 - The test prints how many cases needed a stored answer.
 
-There are 1,893 such positions of 40,000 (4.7%); 1,593 of them are on exact out-and-back tracks. The two
+With seed 1 there are 2,499 such positions of 40,000 (6.2%); 2,097 of them are on exact out-and-back tracks. The two
 groups are far apart: ordinary changes stay below 1e-9 m, the smallest jump is 0.2 m.
+
+**What the first run found.** 12 of 40,000 positions differed. The tolerance was not touched; the cause was in
+the generator. It moved results by multiplying with 1 +- 2^-52, which for about half of all numbers is a step of
+2 ulp, while the cosines of Rust and V8 differ by exactly 1. In all 12 cases the original gives the Rust answer
+when that one cosine moves by 1 ulp. The generator now moves by exact steps. Seed 2 was not used for the search
+and gives no differences either.
 
 ## 3. Random tracks
 

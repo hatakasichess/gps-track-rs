@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { difference, withinTolerance } from '../src/compare.ts';
-import { withPerturbedMath } from '../src/perturb.ts';
+import { nudge, withPerturbedMath } from '../src/perturb.ts';
 
 test('numbers are compared with the tolerance of their field', () => {
   assert.ok(withinTolerance({ alongM: 1000 }, { alongM: 1000 + 1e-7 }));
@@ -34,4 +34,18 @@ test('perturbed maths moves the last bits, keeps zero exact and is undone afterw
   assert.equal(Math.sin, sin);
   assert.throws(() => withPerturbedMath(() => 1, () => { throw new Error('x'); }));
   assert.equal(Math.sin, sin);
+});
+
+test('nudge moves to the direct neighbour, also across the 32-bit word border', () => {
+  assert.equal(nudge(1, 1), 1 + 2 ** -52);
+  assert.equal(nudge(1, -1), 1 - 2 ** -53);
+  assert.equal(nudge(-1, 1), -1 - 2 ** -52);
+  for (const x of [0.7367, 1.9, 123.456, 2 ** 40 + 0.5]) {
+    const up = nudge(x, 1);
+    assert.ok(up > x);
+    assert.equal((x + up) / 2 === x || (x + up) / 2 === up, true); // nothing lies between them
+    assert.equal(nudge(up, -1), x);
+  }
+  assert.equal(nudge(0, 1), 0);
+  assert.equal(nudge(Infinity, 1), Infinity);
 });
