@@ -6,3 +6,6 @@ license = "MIT"
 description = "GPS track logic of AlaToo Guard, ported from TypeScript"
 repository = "https://github.com/hatakasichess/gps-track-rs"
 publish = false
+
+[dependencies]
+roxmltree = "0.21"
