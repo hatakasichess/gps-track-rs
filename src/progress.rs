@@ -1,9 +1,106 @@
 //! Progress along a track, the way back and the distance walked.
 
-use crate::geo::{Point, haversine_meters};
+use crate::geo::{
+    METERS_PER_DEGREE, Point, haversine_meters, nearest_on_track, segment_fraction, to_rad,
+};
 
+/// Two passes of the same trail differ by GPS error; different trails lie further apart than this.
+const SAME_TRAIL_M: f64 = 40.0;
 /// Start and finish closer than this make a loop.
 const LOOP_GAP_M: f64 = 300.0;
+
+/// Where on the track the user is.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct TrackProgress {
+    /// Metres from the start of the track to the point nearest to the user.
+    pub along_m: f64,
+    /// The same place on the last pass of the track. `None` for a track of fewer than two points.
+    pub last_pass_m: Option<f64>,
+    pub total_m: f64,
+    /// Straight-line distance from the user to the track.
+    pub offset_m: f64,
+}
+
+/// Finds the user on the track.
+///
+/// On a track that comes back over the same points both passes are equally near, and the last bit of a
+/// cosine decides which one `along_m` refers to. PLAN.md calls these knife-edge cases.
+///
+/// Original: `trackProgress`.
+pub fn track_progress(point: Point, track: &[Point]) -> TrackProgress {
+    if track.len() < 2 {
+        return TrackProgress {
+            along_m: 0.0,
+            last_pass_m: None,
+            total_m: 0.0,
+            offset_m: nearest_on_track(point, track).distance_m,
+        };
+    }
+
+    let mut total_m = 0.0;
+    let mut cumulative = Vec::with_capacity(track.len());
+    cumulative.push(0.0);
+    for segment in track.windows(2) {
+        total_m += haversine_meters(segment[0], segment[1]);
+        cumulative.push(total_m);
+    }
+
+    // Not the same grouping as in `nearest_on_track`: the two originals differ in this too.
+    let cos_lat = to_rad(point.lat).cos();
+    let to_xy = |p: Point| {
+        (
+            (p.lon - point.lon) * METERS_PER_DEGREE * cos_lat,
+            (p.lat - point.lat) * METERS_PER_DEGREE,
+        )
+    };
+
+    let mut best_dist_sq = f64::INFINITY;
+    let mut best_index = 0;
+    let mut best_t = 0.0;
+    for (i, segment) in track.windows(2).enumerate() {
+        let (ax, ay) = to_xy(segment[0]);
+        let (bx, by) = to_xy(segment[1]);
+        let (dx, dy) = (bx - ax, by - ay);
+        let t = segment_fraction(-ax * dx - ay * dy, dx * dx + dy * dy);
+        let (x, y) = (ax + t * dx, ay + t * dy);
+        let dist_sq = x * x + y * y;
+        if dist_sq < best_dist_sq {
+            (best_dist_sq, best_index, best_t) = (dist_sq, i, t);
+        }
+    }
+    let at = |i: usize, t: f64| cumulative[i] + (cumulative[i + 1] - cumulative[i]) * t;
+    let along_m = at(best_index, best_t);
+
+    // Other passes are looked for around the nearest point of the track, not around the user: someone
+    // standing between the two sides of a loop is still on one side only.
+    let (a, b) = (track[best_index], track[best_index + 1]);
+    let (here_x, here_y) = to_xy(Point {
+        lat: a.lat + (b.lat - a.lat) * best_t,
+        lon: a.lon + (b.lon - a.lon) * best_t,
+    });
+    let mut last_pass_m = along_m;
+    let mut pass_dist = f64::INFINITY; // closest approach within the current pass
+    for (i, segment) in track.windows(2).enumerate().skip(best_index + 1) {
+        let (ax, ay) = to_xy(segment[0]);
+        let (bx, by) = to_xy(segment[1]);
+        let (dx, dy) = (bx - ax, by - ay);
+        let t = segment_fraction((here_x - ax) * dx + (here_y - ay) * dy, dx * dx + dy * dy);
+        let dist = (ax + t * dx - here_x).hypot(ay + t * dy - here_y);
+        if dist > SAME_TRAIL_M {
+            pass_dist = f64::INFINITY;
+        } else if dist < pass_dist {
+            pass_dist = dist;
+            last_pass_m = at(i, t);
+        }
+    }
+
+    TrackProgress {
+        along_m,
+        last_pass_m: Some(last_pass_m),
+        total_m,
+        offset_m: best_dist_sq.sqrt(),
+    }
+}
 
 /// The track ends within 300 m of its start: a real loop or a recorded out-and-back hike.
 ///
@@ -25,6 +122,37 @@ mod tests {
 
     fn line() -> Vec<Point> {
         vec![p(42.56, 74.48), p(42.56, 74.49), p(42.56, 74.5)]
+    }
+
+    #[test]
+    fn progress_matches_the_original() {
+        let got = track_progress(p(42.5601, 74.4933), &line());
+        assert!((got.along_m - 1_089.3070619278446).abs() < 1e-6, "{got:?}");
+        assert!((got.total_m - 1_638.0557322218765).abs() < 1e-6, "{got:?}");
+        assert!((got.offset_m - 11.131999999578568).abs() < 1e-6, "{got:?}");
+    }
+
+    #[test]
+    fn progress_on_a_track_without_segments() {
+        let empty = track_progress(p(42.0, 74.0), &[]);
+        assert_eq!((empty.total_m, empty.last_pass_m), (0.0, None));
+        assert_eq!(empty.offset_m, f64::INFINITY);
+        let one = track_progress(p(42.0, 74.0), &[p(43.0, 74.0)]);
+        assert!((one.offset_m - 111_194.92664455874).abs() < 1e-6);
+    }
+
+    #[test]
+    fn last_pass_is_on_the_way_down() {
+        // Up and down the same meridian, the way down 11 m aside; the user is on the way up.
+        let up = (0..=60).map(|i| p(42.5 + f64::from(i) * 0.0005, 74.5));
+        let down = (0..60)
+            .rev()
+            .map(|i| p(42.5 + f64::from(i) * 0.0005, 74.5 + 0.000134));
+        let track: Vec<Point> = up.chain(down).collect();
+        let got = track_progress(p(42.51, 74.49999), &track);
+        assert!((got.along_m - 1112.0).abs() < 5.0, "{got:?}");
+        let left = got.total_m - got.last_pass_m.unwrap();
+        assert!((left - 1112.0).abs() < 5.0, "{got:?}");
     }
 
     #[test]
