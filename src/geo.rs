@@ -30,6 +30,18 @@ pub fn haversine_meters(a: Point, b: Point) -> f64 {
     EARTH_RADIUS_M * angle
 }
 
+/// Initial compass bearing from `from` to `to`, in degrees: 0 is north, 90 is east.
+///
+/// Original: `calculateBearing`.
+pub fn bearing_degrees(from: Point, to: Point) -> f64 {
+    let phi1 = to_rad(from.lat);
+    let phi2 = to_rad(to.lat);
+    let d_lambda = to_rad(to.lon - from.lon);
+    let y = d_lambda.sin() * phi2.cos();
+    let x = phi1.cos() * phi2.sin() - phi1.sin() * phi2.cos() * d_lambda.cos();
+    (y.atan2(x) * 180.0 / PI + 360.0) % 360.0
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -96,5 +108,11 @@ mod tests {
             lon: 180.0,
         };
         assert_close(haversine_meters(a, b), 20_015_086.79602057);
+    }
+
+    #[test]
+    fn bearing_bishkek_to_karakol_both_ways() {
+        assert_close(bearing_degrees(BISHKEK, KARAKOL), 96.45509978170003);
+        assert_close(bearing_degrees(KARAKOL, BISHKEK), 279.03165609753364);
     }
 }
