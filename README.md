@@ -94,11 +94,9 @@ GPS_CASES=data/cases.jsonl cargo test --release --test differential -- --ignored
 - `tests/differential.rs` runs the port on the same tracks and compares.
 - `tools/planted_bugs.py`: plants the bugs and counts which tests notice.
 
-## How it was built
+## Where the TypeScript code comes from
 
-All code in this repository was written by coding agents (Claude Code): the Rust port, the tests, the track
-generator, the command-line tool, the plan and this page. No Rust was written by hand. The author set
-the task and took the decisions the agents asked about. `ts/vendor/` is copied from AlaToo Guard.
+`ts/vendor/` is copied from AlaToo Guard.
 
 ## License
 
